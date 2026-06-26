@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Clients nettoyés depuis la source DBT_RAW.customers"
+    columns:
+      - name: customer_id
+        description: "Identifiant unique du client"  #Ces descriptions apparaîtront automatiquement dans la doc.
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_orders
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id

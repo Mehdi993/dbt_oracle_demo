@@ -1,0 +1,36 @@
+version: 2
+
+sources:
+  - name: raw          # nom logique dbt 
+    schema: DBT_RAW    # schéma Oracle réel
+    tables:            # tables existantes  
+      - name: customers
+        columns:
+          - name: customer_id  #customers.customer_id : pas de NULL, pas de doublon
+            tests:
+              - not_null
+              - unique
+
+      - name: orders_online
+        columns:
+          - name: order_id 
+            tests:
+              - not_null
+              - unique
+          - name: customer_id
+            tests:
+              - not_null
+
+      - name: orders_store
+        columns:
+          - name: order_id 
+            tests:
+              - not_null
+              - unique      #orders.id : pas de NULL, pas de doublon
+          - name: customer_id
+            tests:
+              - not_null  #orders.customer_id : pas de NULL
+
+# 1) Contrat explicite avec le RAW : Ces tables existent déjà dans Oracle, dbt ne les crée pas
+# 2) Abstraction logique     : DBT_RAW => détail physique Oracle ,  raw → nom logique dbt ,Si demain le schéma change (RAW_V2, ODS, etc.), vous modifiez une seule fois le YAML.
+# 3) Traçabilité & lineage   :  Grâce à source() : dbt sait d’où viennent les données,vous aurez le lineage graphique, vous pourrez ajouter des tests sur les sources
